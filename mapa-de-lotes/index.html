@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es-PY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loteamiento Los Lapachos · Mapa de lotes</title>
+<meta name="description" content="Mapa de lotes del Loteamiento Los Lapachos: mirá qué lotes están libres, reservados o vendidos, con precio y cuotas.">
+<meta name="theme-color" content="#14181f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root {
+  --tinta: #14181f;
+  --tinta-2: #4a5260;
+  --papel: #ffffff;
+  --papel-2: #f3f4f6;
+  --borde: #dfe2e7;
+  --libre: #3ddc84;
+  --reservado: #ffb020;
+  --vendido: #2b303b;
+  --wa: #0a6e50;
+  --wa-hover: #085c43;
+  --foco: #1d6fe0;
+  --radio: 14px;
+  --sombra: 0 1px 2px rgb(20 24 31 / .08), 0 8px 24px rgb(20 24 31 / .14);
+  --hoja-h: 0px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--tinta);
+  background: #1b1f24;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+::selection { background: #cfe1ff; }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#mapa { position: fixed; inset: 0; }
+
+/* ---------- Barra superior: nombre, buscador y estados ---------- */
+.barra {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px 10px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--borde), 0 6px 18px rgb(20 24 31 / .12);
+}
+.titulo { display: flex; flex-direction: column; gap: 1px; }
+.titulo h1 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.titulo p { margin: 0; font-size: .8125rem; color: var(--tinta-2); white-space: nowrap; }
+
+.buscador { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+.campo { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+  height: 44px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--papel-2); }
+.campo:focus-within { border-color: var(--foco); background: var(--papel); }
+.campo label { font-size: .8125rem; color: var(--tinta-2); font-weight: 500; }
+.campo input { width: 100%; min-width: 0; border: 0; background: transparent; font-size: 16px;
+  font-variant-numeric: tabular-nums; padding: 0; height: 100%; }
+.campo input:focus { outline: none; }
+.btn-buscar { height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--tinta); color: #fff;
+  font-weight: 600; cursor: pointer; transition: transform .12s ease-out, background-color .15s; }
+.btn-buscar:hover { background: #2a313c; }
+.btn-buscar:active { transform: scale(.97); }
+.aviso-busqueda { margin: 6px 2px 0; font-size: .875rem; color: #a3261d; min-height: 0; }
+.aviso-busqueda:empty { display: none; }
+
+.estados { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.filtro { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); cursor: pointer;
+  font-size: .9375rem; font-weight: 500; white-space: nowrap; transition: transform .12s ease-out, background-color .15s, border-color .15s; }
+.filtro:hover { border-color: #b9bfc8; }
+.filtro:active { transform: scale(.97); }
+.filtro .cant { font-variant-numeric: tabular-nums; color: var(--tinta-2); font-weight: 600; }
+.filtro[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.filtro[aria-pressed="true"] .cant { color: #c9ced6; }
+.filtro--libres { font-weight: 700; }
+.filtro--libres[aria-pressed="false"] { border-color: #1f9d58; }
+.muestra-color { width: 14px; height: 14px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .9), 0 0 0 1px rgb(20 24 31 / .25); }
+
+/* ---------- Ficha del lote ---------- */
+.ficha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+  background: var(--papel); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgb(20 24 31 / .22);
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
+  transform: translateY(105%); visibility: hidden;
+  transition: transform .28s cubic-bezier(.23, 1, .32, 1), visibility 0s linear .28s;
+  max-height: 70dvh; overflow-y: auto;
+}
+.ficha.abierta { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.23, 1, .32, 1); }
+.ficha-agarre { width: 40px; height: 4px; border-radius: 4px; background: #cfd3da; margin: 0 auto 6px; }
+.ficha-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ficha h2 { margin: 6px 0 0; font-size: 1.375rem; font-weight: 700; }
+.ficha h2:focus { outline: none; }
+.cerrar { width: 44px; height: 44px; margin: -2px -10px 0 0; border: 0; border-radius: 12px; background: transparent;
+  display: grid; place-items: center; cursor: pointer; flex: none; }
+.cerrar:hover { background: var(--papel-2); }
+.estado { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px 6px 10px;
+  border-radius: 8px; background: var(--papel-2); font-weight: 600; font-size: .9375rem; }
+.datos { margin: 16px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; }
+.datos dt { color: var(--tinta-2); font-size: .9375rem; white-space: nowrap; }
+.datos dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.datos .cuota { font-size: 1.125rem; }
+.btn-wa { margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; border-radius: 12px; background: var(--wa); color: #fff; font-weight: 700; font-size: 1.0625rem;
+  text-decoration: none; transition: transform .12s ease-out, background-color .15s; }
+.btn-wa:hover { background: var(--wa-hover); }
+.btn-wa:active { transform: scale(.98); }
+
+/* ---------- Pista, carga, pie y controles del mapa ---------- */
+.pista { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 44px); z-index: 2;
+  transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: rgb(20 24 31 / .86);
+  color: #fff; font-size: .9375rem; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity .2s; }
+.pista.oculta { opacity: 0; }
+.pista button { pointer-events: auto; margin-left: 8px; min-height: 32px; border: 0; border-radius: 8px; padding: 0 12px; background: #fff; color: var(--tinta); font-weight: 600; cursor: pointer; }
+.pie { position: fixed; left: 8px; bottom: calc(env(safe-area-inset-bottom) + 6px); z-index: 1;
+  font-size: .75rem; color: #fff; background: rgb(20 24 31 / .62); padding: 3px 8px; border-radius: 6px;
+  transform: translateY(calc(-1 * var(--hoja-h))); }
+.maplibregl-ctrl-bottom-right { transform: translateY(calc(-1 * var(--hoja-h))); }
+.maplibregl-ctrl-attrib { font-family: "Figtree", system-ui, sans-serif; font-size: 11px; }
+.maplibregl-ctrl-top-right { top: var(--barra-h, 0px); }
+.maplibregl-ctrl-group button { width: 44px; height: 44px; }
+
+@media (max-width: 899px) {
+  .maplibregl-ctrl-top-right { display: none; }
+  .maplibregl-ctrl-bottom-right { left: 0; }
+  .maplibregl-ctrl-attrib { margin: 0 !important; width: 100%; text-align: right; }
+  .pie { bottom: calc(env(safe-area-inset-bottom) + 40px); }
+  .pista { bottom: calc(env(safe-area-inset-bottom) + 76px); }
+}
+
+/* ---------- Compu: columna lateral ---------- */
+@media (min-width: 900px) {
+  .barra { left: 16px; top: 16px; right: auto; width: 380px; border-radius: var(--radio); padding: 16px; box-shadow: var(--sombra); }
+  .titulo h1 { font-size: 1.25rem; }
+  .estados { margin-top: 12px; }
+  .ficha { left: 16px; right: auto; bottom: auto; width: 380px; top: calc(var(--barra-h, 220px) + 28px);
+    border-radius: var(--radio); box-shadow: var(--sombra); padding: 12px 18px 18px;
+    max-height: calc(100dvh - var(--barra-h, 220px) - 72px);
+    transform: translateX(-24px); opacity: 0;
+    transition: transform .24s cubic-bezier(.23, 1, .32, 1), opacity .2s, visibility 0s linear .24s; }
+  .ficha.abierta { transform: none; opacity: 1; transition: transform .24s cubic-bezier(.23, 1, .32, 1), opacity .2s; }
+  .ficha-agarre { display: none; }
+  .maplibregl-ctrl-top-right { top: 0; }
+  .pie, .maplibregl-ctrl-bottom-right { transform: none; }
+  .pista { bottom: auto; top: 24px; left: calc(50% + 200px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha, .ficha.abierta, .filtro, .btn-buscar, .btn-wa, .pista { transition: none; }
+  .filtro:active, .btn-buscar:active, .btn-wa:active { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="mapa" role="region" aria-label="Mapa satelital del loteamiento"></div>
+
+<header class="barra" id="barra">
+  <div class="titulo">
+    <h1>Loteamiento Los Lapachos</h1>
+    <p id="resumen">Lotes de 12 × 30 m</p>
+  </div>
+
+  <form class="buscador" id="buscador" novalidate>
+    <div class="campo">
+      <label for="b-manzana">Manzana</label>
+      <input id="b-manzana" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="b-lote">Lote</label>
+      <input id="b-lote" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off">
+    </div>
+    <button class="btn-buscar" type="submit">Buscar</button>
+  </form>
+  <p class="aviso-busqueda" id="aviso-busqueda" role="status" aria-live="polite"></p>
+
+  <div class="estados" id="estados" role="group" aria-label="Leyenda y filtro por estado">
+    <button class="filtro" type="button" data-filtro="todos" aria-pressed="true">Todos <span class="cant" data-cant="todos"></span></button>
+    <button class="filtro filtro--libres" type="button" data-filtro="libre" aria-pressed="false"><span class="muestra-color" style="background:var(--libre)"></span>Solo libres <span class="cant" data-cant="libre"></span></button>
+    <button class="filtro" type="button" data-filtro="reservado" aria-pressed="false"><span class="muestra-color" style="background:var(--reservado)"></span>Reservados <span class="cant" data-cant="reservado"></span></button>
+    <button class="filtro" type="button" data-filtro="vendido" aria-pressed="false"><span class="muestra-color" style="background:var(--vendido)"></span>Vendidos <span class="cant" data-cant="vendido"></span></button>
+  </div>
+</header>
+
+<aside class="ficha" id="ficha" aria-labelledby="ficha-titulo" aria-hidden="true">
+  <div class="ficha-agarre" aria-hidden="true"></div>
+  <div class="ficha-cabeza">
+    <div>
+      <h2 id="ficha-titulo" tabindex="-1"></h2>
+      <div class="estado" id="ficha-estado"></div>
+    </div>
+    <button class="cerrar" type="button" id="cerrar" aria-label="Cerrar la ficha">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <dl class="datos" id="ficha-datos"></dl>
+  <a class="btn-wa" id="ficha-wa" href="#" target="_blank" rel="noopener">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z"/></svg>
+    <span id="ficha-wa-texto">Me interesa este lote</span>
+  </a>
+</aside>
+
+<div class="pista" id="pista" role="status" aria-live="polite">Cargando lotes…</div>
+<p class="pie">Muestra con datos ficticios · Mapa de Lotes · SafaGix</p>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const NOMBRE = 'Loteamiento Los Lapachos';
+const COLOR = { libre: '#3ddc84', reservado: '#ffb020', vendido: '#2b303b' };
+const ETIQUETA = { libre: 'Libre', reservado: 'Reservado', vendido: 'Vendido' };
+const gs = new Intl.NumberFormat('es-PY', { maximumFractionDigits: 0 });
+const fechaLarga = new Intl.DateTimeFormat('es-PY', { day: 'numeric', month: 'long' });
+const $ = (id) => document.getElementById(id);
+
+let lotes = [], filtro = 'todos', elegido = null;
+
+// shortcut: teselas públicas de Esri World Imagery sin clave, solo para la muestra; en producción se usa ArcGIS Location Platform con una clave por cliente limitada a su dominio.
+const mapa = new maplibregl.Map({
+  container: 'mapa',
+  style: {
+    version: 8,
+    glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      satelite: {
+        type: 'raster', tileSize: 256, maxzoom: 17, // en esta zona Esri no tiene imagen más fina que z17
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+        attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG'
+      }
+    },
+    layers: [{ id: 'satelite', type: 'raster', source: 'satelite' }]
+  },
+  center: [-57.0035, -27.0505], zoom: 16, maxZoom: 20.5, minZoom: 12,
+  attributionControl: false, dragRotate: false, pitchWithRotate: false,
+  locale: {
+    'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar',
+    'AttributionControl.ToggleAttribution': 'Mostrar u ocultar créditos', 'AttributionControl.MapFeedback': 'Opinión sobre el mapa'
+  }
+});
+mapa.touchZoomRotate.disableRotation();
+mapa.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
+mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+function medirBarra() {
+  const h = $('barra').getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--barra-h', h + 'px');
+  return h;
+}
+const esCompu = () => matchMedia('(min-width: 900px)').matches;
+function relleno() {
+  if (esCompu()) return { top: 40, bottom: 40, left: 380 + 56, right: 60 };
+  const hoja = $('ficha').classList.contains('abierta') ? $('ficha').offsetHeight : 0;
+  return { top: medirBarra() + 24, bottom: Math.max(hoja, 110) + 16, left: 24, right: 24 };
+}
+
+function opacidad(base, apagado) {
+  if (filtro === 'todos') return base;
+  return ['case', ['==', ['get', 'estado'], filtro], base, apagado];
+}
+function pintarFiltro() {
+  mapa.setPaintProperty('lotes-relleno', 'fill-opacity', opacidad(['match', ['get', 'estado'], 'vendido', 0.72, 0.62], 0.1));
+  mapa.setPaintProperty('lotes-borde', 'line-opacity', opacidad(0.95, 0.35));
+  mapa.setPaintProperty('lotes-numero', 'text-opacity', opacidad(1, 0.35));
+  document.querySelectorAll('.filtro').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filtro === filtro)));
+}
+
+function mensajeWa(p) {
+  const lote = `el lote ${p.lote} de la manzana ${p.manzana} del ${NOMBRE}`;
+  if (p.estado === 'libre') return `Hola, me interesa ${lote}. ¿Me pasás más información?`;
+  if (p.estado === 'reservado') return `Hola, vi que ${lote} está reservado. ¿Me avisás si se libera?`;
+  return `Hola, vi que ${lote} está vendido. ¿Tenés uno parecido libre?`;
+}
+
+function textoEstado(p) {
+  if (p.estado === 'reservado' && p.vence) {
+    const [a, m, d] = p.vence.split('-').map(Number);
+    const fecha = new Date(a, m - 1, d);
+    // Muestra: las fechas se escribieron el 29-11-2026; se corren al día de hoy para que nunca aparezcan vencidas.
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    fecha.setDate(fecha.getDate() + Math.max(0, Math.round((hoy - new Date(2026, 10, 29)) / 864e5)));
+    if (!isNaN(fecha)) return `Reservado hasta el ${fechaLarga.format(fecha)}`;
+  }
+  return ETIQUETA[p.estado];
+}
+
+function fila(dt, dd, clase) {
+  return `<dt>${dt}</dt><dd${clase ? ` class="${clase}"` : ''}>${dd}</dd>`;
+}
+
+function abrirFicha(p, { enfocar = false } = {}) {
+  elegido = p;
+  mapa.setFilter('lote-elegido', ['all', ['==', ['get', 'manzana'], p.manzana], ['==', ['get', 'lote'], p.lote]]);
+  mapa.setFilter('lote-elegido-fondo', ['all', ['==', ['get', 'manzana'], p.manzana], ['==', ['get', 'lote'], p.lote]]);
+
+  $('ficha-titulo').textContent = `Manzana ${p.manzana} · Lote ${p.lote}`;
+  $('ficha-estado').innerHTML = `<span class="muestra-color" style="background:${COLOR[p.estado]}"></span>${textoEstado(p)}`;
+
+  let html = '';
+  const medidas = [p.frente && p.fondo ? `${p.frente} × ${p.fondo} m` : '', p.superficie ? `${gs.format(p.superficie)} m²` : ''].filter(Boolean);
+  if (medidas.length) html += fila('Medidas', medidas.join(' · '));
+  if (p.contado) html += fila('Precio al contado', `Gs. ${gs.format(p.contado)}`);
+  if (p.cuota && p.cuotas) html += fila('En cuotas', `Gs. ${gs.format(p.cuota)} x ${p.cuotas} cuotas`, 'cuota');
+  $('ficha-datos').innerHTML = html;
+
+  $('ficha-wa').href = 'https://wa.me/?text=' + encodeURIComponent(mensajeWa(p));
+  $('ficha-wa-texto').textContent = { libre: 'Me interesa este lote', reservado: 'Avisame si se libera', vendido: 'Quiero uno parecido' }[p.estado];
+
+  const ficha = $('ficha');
+  ficha.classList.add('abierta');
+  ficha.setAttribute('aria-hidden', 'false');
+  ficha.scrollTop = 0;
+  ocultarPista();
+  requestAnimationFrame(() => {
+    if (!esCompu()) document.documentElement.style.setProperty('--hoja-h', ficha.offsetHeight + 'px');
+    mapa.easeTo({ center: p.centro, zoom: Math.max(mapa.getZoom(), 17.9), padding: relleno(), duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600 });
+    if (enfocar) $('ficha-titulo').focus();
+  });
+}
+
+function cerrarFicha() {
+  if (!elegido) return;
+  elegido = null;
+  mapa.setFilter('lote-elegido', ['==', ['get', 'lote'], -1]);
+  mapa.setFilter('lote-elegido-fondo', ['==', ['get', 'lote'], -1]);
+  $('ficha').classList.remove('abierta');
+  $('ficha').setAttribute('aria-hidden', 'true');
+  document.documentElement.style.setProperty('--hoja-h', '0px');
+}
+
+let pistaVisible = true;
+function ocultarPista() { if (pistaVisible) { pistaVisible = false; $('pista').classList.add('oculta'); } }
+
+function buscar(ev) {
+  ev.preventDefault();
+  const aviso = $('aviso-busqueda');
+  const mz = parseInt($('b-manzana').value, 10), lt = parseInt($('b-lote').value, 10);
+  const manzanas = [...new Set(lotes.map((p) => p.manzana))].sort((a, b) => a - b);
+  if (!mz) { aviso.textContent = 'Escribí el número de manzana.'; $('b-manzana').focus(); return; }
+  if (!manzanas.includes(mz)) { aviso.textContent = `No hay manzana ${mz}. Las manzanas van de la ${manzanas[0]} a la ${manzanas.at(-1)}.`; return; }
+  const deLaManzana = lotes.filter((p) => p.manzana === mz);
+  if (!lt) { aviso.textContent = `Escribí el número de lote (la manzana ${mz} tiene del 1 al ${deLaManzana.length}).`; $('b-lote').focus(); return; }
+  const p = deLaManzana.find((q) => q.lote === lt);
+  if (!p) { aviso.textContent = `La manzana ${mz} tiene lotes del 1 al ${deLaManzana.length}.`; return; }
+  aviso.textContent = '';
+  $('b-manzana').blur(); $('b-lote').blur();
+  abrirFicha(p, { enfocar: true });
+}
+
+function contar() {
+  const c = { todos: lotes.length, libre: 0, reservado: 0, vendido: 0 };
+  lotes.forEach((p) => c[p.estado]++);
+  document.querySelectorAll('[data-cant]').forEach((s) => { s.textContent = c[s.dataset.cant]; });
+  $('resumen').textContent = `${lotes.length} lotes de 12 × 30 m · ${c.libre} libres`;
+}
+
+function puntos(lista) {
+  return { type: 'FeatureCollection', features: lista.map((p) => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: p.centro } })) };
+}
+
+async function cargar() {
+  const resp = await fetch('lotes.geojson');
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const datos = await resp.json();
+  const soloLotes = { type: 'FeatureCollection', features: datos.features.filter((f) => f.properties.tipo === 'lote') };
+  lotes = soloLotes.features.map((f) => f.properties);
+  const otros = { type: 'FeatureCollection', features: datos.features.filter((f) => f.properties.tipo !== 'lote') };
+
+  const centrosMz = {};
+  lotes.forEach((p) => { (centrosMz[p.manzana] ||= []).push(p.centro); });
+  const manzanas = Object.entries(centrosMz).map(([m, cs]) => ({
+    manzana: Number(m), centro: [cs.reduce((s, c) => s + c[0], 0) / cs.length, cs.reduce((s, c) => s + c[1], 0) / cs.length]
+  }));
+
+  mapa.addSource('lotes', { type: 'geojson', data: soloLotes });
+  mapa.addSource('otros', { type: 'geojson', data: otros });
+  mapa.addSource('numeros', { type: 'geojson', data: puntos(lotes) });
+  mapa.addSource('manzanas', { type: 'geojson', data: puntos(manzanas) });
+
+  mapa.addLayer({ id: 'perimetro', type: 'line', source: 'otros', filter: ['==', ['get', 'tipo'], 'perimetro'],
+    paint: { 'line-color': '#ffffff', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.85 } });
+  mapa.addLayer({ id: 'plaza', type: 'fill', source: 'otros', filter: ['==', ['get', 'tipo'], 'plaza'],
+    paint: { 'fill-color': '#d7f0c8', 'fill-opacity': 0.25 } });
+  mapa.addLayer({ id: 'plaza-borde', type: 'line', source: 'otros', filter: ['==', ['get', 'tipo'], 'plaza'],
+    paint: { 'line-color': '#eaf7e0', 'line-width': 1.5 } });
+  mapa.addLayer({ id: 'lotes-relleno', type: 'fill', source: 'lotes',
+    paint: { 'fill-color': ['match', ['get', 'estado'], 'libre', COLOR.libre, 'reservado', COLOR.reservado, COLOR.vendido] } });
+  mapa.addLayer({ id: 'lotes-borde', type: 'line', source: 'lotes',
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.4, 18, 1, 20, 2] } });
+  mapa.addLayer({ id: 'lote-elegido-fondo', type: 'line', source: 'lotes', filter: ['==', ['get', 'lote'], -1],
+    paint: { 'line-color': '#14181f', 'line-width': 8 } });
+  mapa.addLayer({ id: 'lote-elegido', type: 'line', source: 'lotes', filter: ['==', ['get', 'lote'], -1],
+    paint: { 'line-color': '#ffffff', 'line-width': 4 } });
+
+  const letra = ['Noto Sans Medium'];
+  mapa.addLayer({ id: 'manzanas-nombre', type: 'symbol', source: 'manzanas', minzoom: 15, maxzoom: 17.6,
+    layout: { 'text-field': ['concat', 'Manzana ', ['to-string', ['get', 'manzana']]], 'text-font': letra,
+      'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10, 16.5, 12, 17.5, 15], 'text-padding': 0 },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#14181f', 'text-halo-width': 1.6 } });
+  mapa.addLayer({ id: 'lotes-numero', type: 'symbol', source: 'numeros', minzoom: 17.6,
+    layout: { 'text-field': ['step', ['zoom'], ['to-string', ['get', 'lote']], 19.2,
+        ['concat', 'Mz ', ['to-string', ['get', 'manzana']], '\n', 'L ', ['to-string', ['get', 'lote']]]],
+      'text-font': letra, 'text-size': ['interpolate', ['linear'], ['zoom'], 17.6, 12, 19, 14, 20.5, 17],
+      'text-padding': 2, 'text-line-height': 1.15 },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#14181f', 'text-halo-width': 1.5 } });
+  mapa.addLayer({ id: 'entrada-punto', type: 'circle', source: 'otros', filter: ['==', ['get', 'tipo'], 'entrada'],
+    paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#14181f', 'circle-stroke-width': 2 } });
+  mapa.addLayer({ id: 'otros-nombre', type: 'symbol', source: 'otros', filter: ['in', ['get', 'tipo'], ['literal', ['plaza', 'entrada']]],
+    minzoom: 15.5,
+    layout: { 'text-field': ['get', 'nombre'], 'text-font': letra, 'text-size': 13, 'text-allow-overlap': true,
+      'text-anchor': ['match', ['get', 'tipo'], 'entrada', 'left', 'center'], 'text-offset': ['match', ['get', 'tipo'], 'entrada', ['literal', [0.9, 0]], ['literal', [0, 0]]] },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#14181f', 'text-halo-width': 1.6 } });
+
+  pintarFiltro();
+  contar();
+
+  const borde = new maplibregl.LngLatBounds();
+  datos.features.find((f) => f.properties.tipo === 'perimetro').geometry.coordinates[0].forEach((c) => borde.extend(c));
+  mapa.fitBounds(borde, { padding: relleno(), duration: 0 });
+  $('pista').textContent = 'Tocá un lote para ver precio y cuotas';
+}
+
+function errorDeCarga() {
+  const pista = $('pista');
+  pista.innerHTML = 'No pudimos cargar los lotes. Revisá tu conexión. <button type="button">Reintentar</button>';
+  pista.querySelector('button').addEventListener('click', () => location.reload());
+}
+
+// Los lotes se dibujan apenas está el estilo, sin esperar a que bajen todas las fotos satelitales.
+const iniciar = () => cargar().catch((e) => { console.warn(e); errorDeCarga(); });
+if (mapa.isStyleLoaded()) iniciar(); else mapa.once('style.load', iniciar);
+mapa.on('click', (e) => {
+  const f = mapa.queryRenderedFeatures(e.point, { layers: ['lotes-relleno'] })[0];
+  if (f) abrirFicha({ ...f.properties, centro: JSON.parse(f.properties.centro) });
+  else cerrarFicha();
+});
+mapa.on('mouseenter', 'lotes-relleno', () => { mapa.getCanvas().style.cursor = 'pointer'; });
+mapa.on('mouseleave', 'lotes-relleno', () => { mapa.getCanvas().style.cursor = ''; });
+
+$('estados').addEventListener('click', (e) => {
+  const boton = e.target.closest('.filtro');
+  if (!boton || !lotes.length) return;
+  filtro = boton.dataset.filtro;
+  pintarFiltro();
+});
+$('buscador').addEventListener('submit', buscar);
+$('cerrar').addEventListener('click', cerrarFicha);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarFicha(); });
+addEventListener('resize', medirBarra);
+medirBarra();
+</script>
+</body>
+</html>
