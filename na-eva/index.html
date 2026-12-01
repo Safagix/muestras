@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#F8F2E6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:ital,wght@0,300;0,400;0,600;0,700;1,500;1,600&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:ital,wght@0,300;0,400;0,600;0,700;1,500;1,600&family=Nunito+Sans:wght@300;400;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
 /* Plantilla «Catálogo WhatsApp» de SafaGix. La arma armar_catalogo.py; los colores salen del logo (paleta_logo.py). */
 :root{
-  --marca:#6E3424; --papel:#F8F2E6; --detalle:#E3AE72; --tinta:#6E3424; --precio:#6E3424; --acento-oscuro:#E3AE72; --foco:#6E3424; --disco:#E3AE72; --t:"Bricolage Grotesque",system-ui,sans-serif; --f:"Nunito Sans",system-ui,sans-serif; --m:"Bricolage Grotesque",Georgia,serif; --mano-estilo:normal; --mano-peso:400; --mano-peso-fuerte:400; --ajuste-f:0px; --grande:19.0vw; --torta:#F7F2E8; --torta-arriba:#FFFDF8; --torta-adorno:#6E3424; --velas:0; --vidrio:0.6;
+  --marca:#6E3424; --papel:#F8F2E6; --detalle:#E3AE72; --tinta:#6E3424; --precio:#6E3424; --acento-oscuro:#E3AE72; --foco:#6E3424; --disco:#E3AE72; --t:"Bricolage Grotesque",system-ui,sans-serif; --f:"Nunito Sans",system-ui,sans-serif; --m:"Bricolage Grotesque",Georgia,serif; --mano-estilo:normal; --mano-peso:400; --mano-peso-fuerte:400; --ajuste-f:0px; --grande:19.0vw; --letra-torta:"Dancing Script",cursive; --torta:#F7F2E8; --torta-arriba:#FFFDF8; --torta-adorno:#6E3424; --velas:0; --vidrio:0.18;
   --linea:color-mix(in srgb,var(--tinta) 14%,transparent);
   --suave:color-mix(in srgb,var(--tinta) 82%,var(--papel));
   --cinta:color-mix(in srgb,var(--detalle) 55%,transparent);
@@ -86,7 +86,7 @@ main{max-width:1040px;margin:0 auto;padding-bottom:120px}
 .destacadas::-webkit-scrollbar{display:none}
 .destacadas:has(> .dest:only-child){justify-content:center}
 .dest{flex:none;width:min(88%,420px);scroll-snap-align:center;position:relative;text-align:center;padding:28px 6px 0}
-.dest::before{content:"";position:absolute;top:0;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-1.5deg);background:var(--cinta);border-radius:2px;clip-path:polygon(2% 8%,98% 0,100% 88%,1% 100%)}
+/* Sin cinta en los destacados: no hay tarjeta donde pegarla y en dos revisiones a ciegas (01-12) se leyó como imagen rota. La cinta queda en el recuadro del horario. */
 .volanta{font-size:14px;font-weight:600;letter-spacing:.02em;padding-top:14px}
 .dest h2{font:700 clamp(32px,10vw,48px)/.95 var(--t);text-transform:uppercase;margin-top:8px;text-wrap:balance;min-height:1.9em;display:flex;align-items:flex-end;justify-content:center;color:var(--marca)}
 .fecha{font:var(--mano-estilo) var(--mano-peso) 21px/1.2 var(--m);margin-top:6px}
@@ -147,6 +147,19 @@ main{max-width:1040px;margin:0 auto;padding-bottom:120px}
 .horario dl{margin-top:14px;display:grid;gap:12px}
 .horario dt{font-size:14px;font-weight:600;color:var(--precio)}
 .horario dd{font-size:17px;margin-top:2px}
+.frase-torta{margin:6px 18px 0;padding:24px 18px 22px;border:1.5px solid var(--marca);border-radius:26px;text-align:center}
+.frase-torta h2{font:var(--mano-estilo) var(--mano-peso-fuerte) 30px/1.05 var(--m);color:var(--marca)}
+.frase-torta p{font-size:15px;color:var(--suave);margin-top:6px}
+.frase-torta svg{display:block;width:100%;max-width:380px;margin:14px auto 12px}
+.frase-torta label{display:block;text-align:left;font-size:14px;font-weight:600;margin-bottom:6px}
+.frase-torta input{width:100%;min-height:48px;padding:12px 14px 9px;border:1.5px solid var(--tinta);border-radius:14px;background:color-mix(in srgb,#fff 60%,var(--papel));font:400 16px var(--f);color:var(--tinta)}
+.resenas{margin:44px 18px 0;padding:0 6px}
+.resenas h2{font:var(--mano-estilo) var(--mano-peso-fuerte) 34px/1 var(--m);color:var(--marca)}
+.resenas .cuenta{font-size:15px;margin-top:6px;color:var(--tinta)}
+.resenas ul{list-style:none;margin-top:18px;display:grid;gap:18px}
+.resenas li{border-left:3px solid var(--marca);padding:2px 0 2px 14px}
+.resenas q{display:block;font-size:18px;line-height:1.35;quotes:"«" "»"}
+.resenas cite{display:block;margin-top:4px;font-style:normal;font-size:14px;font-weight:600;color:var(--precio)}
 .nota{font-size:14px;color:var(--tinta);text-align:center;padding:30px 24px 0;max-width:46ch;margin:0 auto}
 
 /* Barra del pedido y hoja */
@@ -196,7 +209,7 @@ legend,.campo label{font-size:14px;font-weight:600;margin-bottom:8px;display:blo
   .seccion,.oscura,.horario{margin-left:28px;margin-right:28px}.seccion{padding-left:0;padding-right:0}
   .destacadas{padding-left:28px;padding-right:28px;justify-content:safe center}.dest{width:calc((100% - 28px) / 3)}.dest h2{font-size:36px}
   .grilla{grid-template-columns:repeat(4,1fr)}
-  .horario{max-width:560px;margin-left:auto;margin-right:auto}
+  .horario,.resenas{max-width:560px;margin-left:auto;margin-right:auto}
   .pestanas ul{justify-content:safe center}
   .dest .fecha{min-height:2.4em}
   /* Dos destacados: mitad y mitad, no dos tarjetas angostas en el medio */
@@ -319,7 +332,7 @@ legend,.campo label{font-size:14px;font-weight:600;margin-bottom:8px;display:blo
 </dialog>
 
 <script>
-const D = {"nombre": "Repostería Ña Eva", "corto": "Ña Eva", "rubro": "reposteria", "logo": "img/logo.png", "_logo_por_que": "No tiene logo publicado. La chapa copia su cartel de la ventana (fotos de su ficha de Google Maps): letra gruesa marrón con halo ocre, borde redondeado doble y papel crema.", "_fuentes_por_que": "Solo dos letras, secas y directas como su cartel pintado: Bricolage Grotesque gruesa para títulos y frases, Nunito Sans para leer.", "_vars_objeto_por_que": "La torta del horno es blanca, cuadrada y con letra marrón, sin velas, como la de su foto. El vidrio de la puerta va oscuro para que la torta se vea recién al abrir.", "titulo_pagina": "Encargá tu torta por WhatsApp", "descripcion": "Tortas caseras de Repostería Ña Eva, en Luque. Elegí la torta y el día, y el pedido llega por WhatsApp.", "lema": "Tortas caseras · Luque", "palabra_grande": "TORTAS", "linea_portada": "Elegí tu torta y el día, y mandá el pedido por WhatsApp", "pestana_destacados": "Tortas", "destacados": [{"producto": "Torta casera", "volanta": "Cumpleaños y casamientos", "frase": "«son tortas añetete, como se hacían antes»"}], "secciones": [{"id": "tortas", "titulo": "Tortas por kilo", "sub": "Gs. 45.000 el kilo, como dice el cartel de la ventana. Ña Eva te confirma el precio de hoy.", "productos": [{"n": "Torta casera", "d": "Cubierta blanca, borde de copitos y la frase que quieras, escrita a mano.", "img": "img/torta-felicidades.jpg", "precios": [["1 kg", 45000], ["Más de 1 kg", null]], "solo_destacado": true}]}], "titulo_horario": "Horario", "horario": [["Lunes a sábado", "10:30 a 18:30"], ["Domingos y feriados", "10:30 a 15:00"], ["Dónde", "Quinta de los Guaraníes, Luque"]], "entrega": ["Retiro en la repostería", "Envío a domicilio"], "pagos": ["A confirmar por WhatsApp"], "pedir_dia": "¿Para qué día la encargás?", "nota_ejemplo": "Ej.: que diga «Feliz cumple, Ana»", "cierre_mensaje": "¿Me confirman el precio y si hay lugar para ese día?", "pie": "Muestra hecha por SafaGix con la foto y los datos de su ficha de Google. Los precios los confirma Ña Eva.", "logo_claro": "img/logo.png", "mapa": "https://www.google.com/maps/search/?api=1&query=Reposter%C3%ADa+%C3%91a+Eva+Luque", "_colores_por_que": "Detalle: el ocre del halo de las letras de su cartel, aclarado para que «A confirmar» se lea sobre el marrón.", "logo_solido": true, "_horario_por_que": "Horario de su ficha de Google Maps (vista el 30-11-2026); el cartel de 2024 dice 10 a 19 h, se confirma con ella.", "frase": "el horno está cerrado…", "orden": "¡Abrilo!", "pista": "tocá la puerta del horno", "aria_objeto": "Abrir el horno y ver la carta", "logo_modo": "blanca"};
+const D = {"nombre": "Repostería Ña Eva", "corto": "Ña Eva", "rubro": "reposteria", "logo": "img/logo.png", "_logo_por_que": "No tiene logo publicado. La chapa copia su cartel de la ventana (fotos de su ficha de Google Maps): letra gruesa marrón con halo ocre, borde redondeado doble y papel crema.", "_fuentes_por_que": "Solo dos letras, secas y directas como su cartel pintado: Bricolage Grotesque gruesa para títulos y frases, Nunito Sans para leer.", "_vars_objeto_por_que": "La torta del horno es blanca, cuadrada y con letra marrón, sin velas, como la de su foto; el vidrio va apenas tintado para que se vea desde la portada.", "titulo_pagina": "Encargá tu torta por WhatsApp", "descripcion": "Tortas caseras de Repostería Ña Eva, en Luque. Elegí la torta y el día, y el pedido llega por WhatsApp.", "lema": "Tortas caseras · Luque", "palabra_grande": "TORTAS", "linea_portada": "Elegí tu torta y el día, y mandá el pedido por WhatsApp", "pestana_destacados": "Tortas", "destacados": [{"producto": "Torta casera", "volanta": "Cumpleaños y casamientos", "frase": "de 1 a 3 kilos, con la frase que quieras"}], "secciones": [{"id": "tortas", "titulo": "Tortas por kilo", "sub": "Gs. 45.000 el kilo, como dice el cartel de la ventana; los otros tamaños, al mismo precio por kilo.", "productos": [{"n": "Torta casera", "d": "Cubierta blanca, borde de copitos y la frase que quieras, escrita a mano.", "img": "img/torta-felicidades.jpg", "precios": [["1 kg", 45000], ["1 ½ kg", 67500], ["2 kg", 90000], ["3 kg", 135000]], "_precios_por_que": "Su cartel de la ventana: Gs. 45.000 el kilo (desde el 01-02-2024). Los otros tamaños son el mismo precio por kilo; Ña Eva confirma el de hoy.", "solo_destacado": true}]}], "resenas": {"titulo": "Lo que dicen", "cuenta": "4,8 de 5 con 35 reseñas en Google", "frases": [["Son tortas añetete, con un toque de como se hacían antes las tortas.", "Drope A."], ["La torta más rica que probé en mi vida, casero riquísimo.", "Cynthia M."], ["No hay otra igual como la torta de Ña Eva.", "Inés C."], ["La mejor torta para cumpleaños, casamiento. Riquísimo.", "Edgar S."]]}, "_resenas_por_que": "Frases copiadas de su ficha de Google Maps (vistas el 01-12-2026), solo recortadas; nombre y la inicial del apellido.", "titulo_horario": "Horario", "horario": [["Lunes a sábado", "10:00 a 19:00"], ["Domingos y feriados", "10:00 a 15:00"], ["Dónde", "Quinta de los Guaraníes, Luque"]], "entrega": ["Retiro en la repostería", "Envío a domicilio"], "pagos": ["A confirmar por WhatsApp"], "pedir_dia": "¿Para qué día la encargás?", "nota_ejemplo": "Ej.: relleno de dulce de leche", "cierre_mensaje": "¿Me confirman el precio y si hay lugar para ese día?", "pie": "Muestra armada para Ña Eva con su foto, su cartel y las reseñas de sus clientes en Google. Los precios y el día los confirma ella.", "logo_claro": "img/logo.png", "mapa": "https://www.google.com/maps/search/?api=1&query=Reposter%C3%ADa+%C3%91a+Eva+Luque", "_colores_por_que": "Detalle: el ocre del halo de las letras de su cartel, aclarado para que «A confirmar» se lea sobre el marrón.", "logo_solido": true, "_horario_por_que": "Horario de su cartel de la ventana (el que escribió ella). Google dice 10:30 a 18:30; se confirma con ella.", "frase_torta": {"titulo": "Tu frase en la torta", "sub": "Ña Eva la escribe a mano, como el «Felicidades» de la foto.", "pregunta": "¿Qué querés que diga la torta?", "ejemplo": "Feliz cumple, Ana", "maximo": 36}, "_frase_torta_por_que": "Su torta de la foto lleva «Felicidades» escrito a mano en marrón; el cliente escribe la suya, la ve y va en el pedido.", "frase": "el horno está cerrado…", "orden": "¡Abrilo!", "pista": "tocá la puerta del horno", "aria_objeto": "Abrir el horno y ver la carta", "logo_modo": "blanca"};
 // Vacío hasta el «dale» del dueño: wa.me sin número deja elegir a quién mandarlo.
 const WA_NUMERO = D.wa_numero || "";
 const wa = t => `https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(t)}`;
@@ -373,7 +386,20 @@ if (D.destacados && D.destacados.length) {
     return `<article class="dest"><p class="volanta">${esc(d.volanta || "")}</p><h2>${esc(pr.n)}</h2><p class="fecha">${esc(d.frase || "")}</p>
       <div class="disco">${img(pr.img, pr.n, 330, k > 0)}<span class="burbuja b-nombre" aria-hidden="true">${esc(pr.n)}</span>${x.p == null ? "" : `<span class="burbuja b-precio" aria-hidden="true"><span>${x.t ? `<small>${esc(x.t)}</small>` : ""}${precioTxt(x)}</span></span>`}</div>
       ${pr.solo_destacado && porProducto.get(pr.n).length > 1 ? botones(pr) : boton(i0, x.t || "Agregar")}</article>`;
-  }).join("") + `</div></section>`;
+  }).join("") + `</div>`;
+  // «frase_torta»: tortas con frase escrita a mano. El cliente la escribe, la ve sobre la torta dibujada y va en el pedido.
+  if (D.frase_torta) {
+    const ft = D.frase_torta, borde = [];
+    for (let k = 0; k < 15; k++) borde.push([34 + k * 19, 34], [34 + k * 19, 190]);
+    for (let k = 1; k < 8; k++) borde.push([34, 34 + k * 19.5], [300, 34 + k * 19.5]);
+    html += `<div class="frase-torta"><h2>${esc(ft.titulo || "Tu frase en la torta")}</h2><p>${esc(ft.sub || "Escribila y mirá cómo queda.")}</p>
+      <svg viewBox="0 0 334 234" role="img" aria-label="Vista de la torta con tu frase"><rect x="14" y="24" width="306" height="190" rx="22" fill="#EFE7D8"/><rect x="14" y="14" width="306" height="196" rx="22" fill="${esc(ft.color_torta || "#FFFDF8")}" stroke="#E4D9C6" stroke-width="2"/>
+      <g fill="${esc(ft.color_torta || "#FFFDF8")}" stroke="#DCCFB8" stroke-width="2">${borde.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="8"/>`).join("")}</g>
+      <text id="ft-texto" x="167" y="128" text-anchor="middle" style="font:600 44px var(--letra-torta,var(--m));fill:var(--marca)"></text>
+      <path d="M96 150c40 8 110 8 150-2" fill="none" stroke="var(--marca)" stroke-width="2.5" stroke-linecap="round" opacity=".75"/></svg>
+      <label for="frase-torta">${esc(ft.pregunta || "¿Qué querés que diga?")}</label><input id="frase-torta" maxlength="${ft.maximo || 36}" autocomplete="off" placeholder="${esc(ft.ejemplo || "Feliz cumple")}"></div>`;
+  }
+  html += `</section>`;
 }
 D.secciones.forEach(s => {
   // «solo_destacado»: el producto va en el carrusel y no se repite en su sección; una sección vacía no se muestra.
@@ -394,6 +420,11 @@ D.secciones.forEach(s => {
   if (sueltos.length) html += `<div class="lista">` + sueltos.flatMap(p => porProducto.get(p.n).map(i => boton(i, nom(items[i])))).join("") + `</div>`;
   html += `</section>`;
 });
+// Reseñas reales de su ficha (Google, Facebook): {nota, cuenta, frases: [[texto, nombre]]}. Solo frases copiadas tal cual.
+if (D.resenas && D.resenas.frases && D.resenas.frases.length) {
+  const r = D.resenas; pest.push(["s-resenas", r.pestana || "Reseñas"]);
+  html += `<section id="s-resenas" class="resenas" aria-labelledby="t-resenas"><h2 id="t-resenas">${esc(r.titulo || "Lo que dicen")}</h2>${r.cuenta ? `<p class="cuenta">${esc(r.cuenta)}</p>` : ""}<ul>${r.frases.map(([t, n]) => `<li><q>${esc(t)}</q><cite>${esc(n)}</cite></li>`).join("")}</ul></section>`;
+}
 if (D.horario && D.horario.length) {
   const th = D.titulo_horario || "Horario"; pest.push(["s-horario", th]);
   html += `<section id="s-horario" class="horario" aria-labelledby="t-horario"><h2 id="t-horario">${esc(th)}</h2><dl>${D.horario.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>${D.mapa ? `<a class="mapa" href="${esc(D.mapa)}" target="_blank" rel="noopener">Ver en el mapa</a>` : ""}</section>`;
@@ -418,9 +449,19 @@ function texto() {
   const lineas = items.map((x, i) => cant[i] ? `• ${cant[i]} × ${nom(x)} (${x.p == null ? "precio a consultar" : gs(x.p * cant[i])})` : "").filter(Boolean);
   const falta = [...pend, ...(envio ? ["envío"] : [])];
   const imp = total() ? `${pend.length ? "Subtotal" : "Total"}: ${gs(total())}${falta.length ? ` (${falta.join(" y ")} a confirmar)` : ""}` : `Total: ${falta.join(" y ")} a confirmar`;
-  return `Hola, soy ${g("nombre")}. Quiero pedir:\n${lineas.join("\n")}\n${imp}\n•${g("entrega")}${envio ? ": " + g("dir") : ""}` + (D.pedir_dia && g("dia") ? `\n• Para el ${diaTxt(g("dia"))}` : "") + `\n• Pago: ${g("pago")}` + (g("nota") ? `\n• Nota: ${g("nota")}` : "") + `\n${D.cierre_mensaje || "¿Me confirman el tiempo de espera?"}`;
+  return `Hola, soy ${g("nombre")}. Quiero pedir:\n${lineas.join("\n")}\n${imp}\n•${g("entrega")}${envio ? ": " + g("dir") : ""}` + (D.pedir_dia && g("dia") ? `\n• Para el ${diaTxt(g("dia"))}` : "") + (frase() ? `\n• Frase en la torta: «${frase()}»` : "") + `\n• Pago: ${g("pago")}` + (g("nota") ? `\n• Nota: ${g("nota")}` : "") + `\n${D.cierre_mensaje || "¿Me confirman el tiempo de espera?"}`;
 }
+// Frase en la torta: se ve en vivo y se achica si es larga.
+const ftIn = $("frase-torta"), ftTxt = $("ft-texto");
+const frase = () => ftIn ? ftIn.value.trim() : "";
+function ftPon() {
+  if (!ftIn) return;
+  ftTxt.textContent = frase() || ftIn.placeholder; ftTxt.style.opacity = frase() ? 1 : .55; ftTxt.style.fontSize = "44px";
+  const w = ftTxt.getComputedTextLength(); if (w > 226) ftTxt.style.fontSize = (44 * 226 / w).toFixed(1) + "px";
+}
+if (ftIn) { ftIn.addEventListener("input", ftPon); document.fonts && document.fonts.ready.then(ftPon); }
 function pintar() {
+  ftPon();
   items.forEach((x, i) => {
     document.querySelectorAll(`.agregar[data-i="${i}"]`).forEach(b => { b.classList.toggle("con", cant[i] > 0); b.querySelector(".mas").textContent = cant[i] || "+"; });
     $("h" + i).hidden = !cant[i]; $("hq" + i).value = cant[i]; $("hp" + i).textContent = x.p == null ? "" : gs(x.p * cant[i]);  // el «a confirmar» va una sola vez, en el total
@@ -490,6 +531,7 @@ if (k0 >= 0) { cant[k0] = 2; console.assert(total() === items[k0].p * 2 && texto
 console.assert(/24/.test(diaTxt("2026-12-24")) && /diciembre/.test(diaTxt("2026-12-24")), "La fecha en castellano falló");
 const k1 = items.findIndex(x => x.p == null);
 if (k1 >= 0) { cant[k1] = 1; console.assert(importe() === "A confirmar" && texto().includes("precio a consultar") && texto().includes("precios"), "La autoprueba del precio a consultar falló"); cant.fill(0); }
+if (ftIn) { ftIn.value = "Prueba"; cant[0] = 1; console.assert(texto().includes("Frase en la torta: «Prueba»"), "La frase de la torta no entra al pedido"); ftIn.value = ""; cant.fill(0); }
 pintar();
 </script>
 </body>
