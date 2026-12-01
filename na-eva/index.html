@@ -153,7 +153,7 @@ main{max-width:1040px;margin:0 auto;padding-bottom:120px}
 .barra{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;width:min(calc(100% - 28px),460px);transform:translate(-50%,140%);transition:transform .3s var(--sale)}
 .barra.ver{transform:translate(-50%,0)}
 /* Franja de papel detrás de la barra, como el pie de una app: la carta pasa por debajo y no queda cortada a la vista */
-.barra::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-12px;bottom:calc(-14px - env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--linea);z-index:-1}
+.barra::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-12px;bottom:calc(-14px - env(safe-area-inset-bottom));background:var(--papel);z-index:-1}
 .barra button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:var(--ajuste-f) 10px 0;border-radius:20px;background:var(--marca);color:var(--papel);font-weight:600;font-size:16px;box-shadow:0 10px 30px color-mix(in srgb,var(--marca) 30%,transparent)}
 .barra .n{display:grid;place-items:center;min-width:38px;height:38px;margin-top:calc(var(--ajuste-f) * -1);border-radius:50%;background:var(--papel);color:var(--marca);font-variant-numeric:tabular-nums}
 .barra .t{margin-left:auto;padding-right:10px;color:var(--acento-oscuro);font-variant-numeric:tabular-nums}
